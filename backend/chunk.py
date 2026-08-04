@@ -21,6 +21,20 @@ def detect_heading(line: str) -> str | None:
     return None
 
 
+def is_legible(text: str, min_alpha_ratio: float = 0.55) -> bool:
+    """Descarta fragmentos dominados por ruido de OCR (típicamente las líneas de
+    puntos de tablas de contenido: '... 2... 2 ee 1'), midiendo la proporción de
+    caracteres alfabéticos sobre el total de caracteres no-espacio."""
+    stripped = text.strip()
+    if len(stripped) < 20:
+        return False
+    non_space = [c for c in stripped if not c.isspace()]
+    if not non_space:
+        return False
+    alpha = sum(1 for c in non_space if c.isalpha())
+    return (alpha / len(non_space)) >= min_alpha_ratio
+
+
 def chunk_text(text: str, size: int = CHUNK_SIZE_CHARS, overlap: int = CHUNK_OVERLAP_CHARS) -> list[str]:
     """Divide texto en fragmentos de tamaño fijo con solapamiento, cortando en
     saltos de párrafo cuando sea posible (Requerimiento 3.e)."""
@@ -66,6 +80,8 @@ def chunk_document(doc_meta: dict, cleaned_pages: list[tuple[int, str]]) -> list
                 current_section = heading
 
         for piece in chunk_text(page_text):
+            if not is_legible(piece):
+                continue
             chunk_id = f"{doc_id}_p{page_num}_{chunk_index:04d}_{uuid.uuid4().hex[:6]}"
             records.append({
                 "chunk_id": chunk_id,

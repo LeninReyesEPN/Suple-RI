@@ -15,8 +15,10 @@ FAISS_INDEX_PATH = PROCESSED_DIR / "faiss.index"
 FAISS_MAP_PATH = PROCESSED_DIR / "faiss.index.map"
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-EMBEDDING_MODEL = "models/gemini-embedding-001"
 GENERATION_MODEL = "gemini-2.5-flash"
+# Modelo local de embeddings (sin cuota externa) -- multilingüe porque el
+# corpus mezcla documentos en inglés y en español.
+LOCAL_EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 # Documentos obligatorios/complementarios del corpus (Requerimiento 2 del examen).

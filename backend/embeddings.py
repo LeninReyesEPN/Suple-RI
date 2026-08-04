@@ -1,52 +1,45 @@
 from __future__ import annotations
 
-import time
+from pathlib import Path
 
 import numpy as np
-from google import genai
-from google.genai import types
+from sentence_transformers import SentenceTransformer
 
-from backend.config import EMBEDDING_MODEL, GEMINI_API_KEY
+from backend.config import LOCAL_EMBEDDING_MODEL
 
-_client = None
-
-
-def get_client() -> genai.Client:
-    global _client
-    if _client is None:
-        if not GEMINI_API_KEY:
-            raise RuntimeError("GEMINI_API_KEY no configurada.")
-        _client = genai.Client(api_key=GEMINI_API_KEY)
-    return _client
+_model = None
 
 
-def embed_texts(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT", batch_size: int = 32) -> np.ndarray:
-    """Genera embeddings para una lista de textos usando la API de embeddings
-    de Gemini (Requerimiento 3.g). task_type debe ser RETRIEVAL_DOCUMENT para
-    los chunks del corpus y RETRIEVAL_QUERY para las consultas."""
-    client = get_client()
-    vectors: list[list[float]] = []
+def get_model() -> SentenceTransformer:
+    """Modelo de embeddings local (Requerimiento 3.g). Se usa un modelo
+    multilingüe porque el corpus mezcla documentos en inglés (Manning,
+    Baeza-Yates, Encyclopedia.com) y en español (Martínez Méndez, Bordignon &
+    Tolosa). Corre en CPU, sin depender de ninguna cuota externa."""
+    global _model
+    if _model is None:
+        print(f"Cargando modelo de embeddings local: {LOCAL_EMBEDDING_MODEL}...")
+        _model = SentenceTransformer(LOCAL_EMBEDDING_MODEL)
+    return _model
 
-    for start in range(0, len(texts), batch_size):
-        batch = texts[start:start + batch_size]
-        for attempt in range(5):
-            try:
-                response = client.models.embed_content(
-                    model=EMBEDDING_MODEL,
-                    contents=batch,
-                    config=types.EmbedContentConfig(task_type=task_type),
-                )
-                vectors.extend([e.values for e in response.embeddings])
-                break
-            except Exception as e:
-                wait = 2 ** attempt
-                print(f"  Error embebiendo batch (intento {attempt + 1}): {e} -- reintentando en {wait}s")
-                time.sleep(wait)
-        else:
-            raise RuntimeError("No se pudo generar embeddings tras varios reintentos.")
-        print(f"  Embeddings generados: {min(start + batch_size, len(texts))}/{len(texts)}")
 
-    return np.array(vectors, dtype="float32")
+def embed_texts(
+    texts: list[str],
+    task_type: str = "RETRIEVAL_DOCUMENT",
+    batch_size: int = 32,
+    checkpoint_path: Path | None = None,
+) -> np.ndarray:
+    """Genera embeddings para una lista de textos con un modelo local
+    (Requerimiento 3.g). El parámetro task_type se conserva por compatibilidad
+    con el resto del pipeline, aunque el modelo local no lo distingue."""
+    model = get_model()
+    vectors = model.encode(
+        texts,
+        batch_size=batch_size,
+        show_progress_bar=False,
+        convert_to_numpy=True,
+    )
+    print(f"  Embeddings generados: {len(texts)}/{len(texts)}")
+    return vectors.astype("float32")
 
 
 def embed_query(query: str) -> np.ndarray:

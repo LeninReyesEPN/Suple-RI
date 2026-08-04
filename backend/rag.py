@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from backend.config import GENERATION_MODEL, INSUFFICIENT_EVIDENCE_THRESHOLD
-from backend.embeddings import embed_query, get_client
+from backend.embeddings import embed_query
+from backend.llm_client import get_client
 from backend.rerank import rerank
 from backend.vector_db import VectorDB
 
