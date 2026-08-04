@@ -1,0 +1,14 @@
+[Unit]
+Description=Cloudflare Tunnel para el servicio RAG de Recuperacion
+After=network.target recuperacion-backend.service
+Requires=recuperacion-backend.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/cloudflared tunnel --url http://localhost:8000 --logfile /home/ubuntu/cloudflared.log
+Restart=on-failure
+RestartSec=5
+User=ubuntu
+
+[Install]
+WantedBy=multi-user.target

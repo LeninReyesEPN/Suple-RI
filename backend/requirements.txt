@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+pypdf
+pdfplumber
+pytesseract
+pdf2image
+faiss-cpu
+google-genai
+sentence-transformers
+beautifulsoup4
+requests
+numpy<2.0
+markdown-it-py

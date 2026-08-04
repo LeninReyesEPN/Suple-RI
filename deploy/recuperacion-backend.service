@@ -1,0 +1,14 @@
+[Unit]
+Description=Servicio RAG de Recuperacion de Informacion (Examen de Recuperacion)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/recuperacion-ri
+ExecStart=/home/ubuntu/recuperacion-ri/.venv/bin/python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+User=ubuntu
+
+[Install]
+WantedBy=multi-user.target
