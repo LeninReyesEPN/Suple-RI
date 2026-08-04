@@ -26,7 +26,7 @@ Cloudflare Tunnel
 FastAPI (uvicorn, puerto 8000, EC2)
       │
       ├── identify_question()      -> extrae la pregunta del Markdown recibido
-      ├── embeddings.embed_query() -> Gemini Embedding API (gemini-embedding-001)
+      ├── embeddings.embed_query() -> modelo local (paraphrase-multilingual-MiniLM-L12-v2)
       ├── VectorDB.search()        -> FAISS (IndexFlatIP, similitud coseno) -> score de recuperación
       ├── rerank()                 -> CrossEncoder (ms-marco-MiniLM-L-6-v2) -> score de re-ranking
       └── generate_answer()        -> Gemini (gemini-2.5-flash), grounded en el top-k
@@ -134,7 +134,7 @@ respuesta generada con sus referencias bibliográficas.
 ## 5. Ejemplo con `curl`
 
 ```bash
-curl -X POST https://TU-URL-PUBLICA/api/answer \
+curl -X POST https://newfoundland-makers-assembly-von.trycloudflare.com/api/answer \
   -H "Content-Type: application/json" \
   -d '{"question": "## Pregunta\n¿Qué es el algoritmo BM25?"}'
 ```
