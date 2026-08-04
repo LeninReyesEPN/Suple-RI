@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "RAG - Recuperación de Información",
+    "description": "Colección Postman para el servicio web RAG del examen de Recuperación de Información (ICCD753, EPN-FIS).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://TU-URL-PUBLICA-AQUI" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base_url}}/api/health", "host": ["{{base_url}}"], "path": ["api", "health"] }
+      }
+    },
+    {
+      "name": "Pregunta con evidencia suficiente",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"## Pregunta\\n¿Qué es el modelo de espacio vectorial en Recuperación de Información?\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/answer", "host": ["{{base_url}}"], "path": ["api", "answer"] }
+      }
+    },
+    {
+      "name": "Pregunta fuera de dominio (evidencia insuficiente)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"¿Cuál es la mejor receta para un pastel de chocolate?\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/answer", "host": ["{{base_url}}"], "path": ["api", "answer"] }
+      }
+    },
+    {
+      "name": "Error 400 - sin campo question",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": { "raw": "{{base_url}}/api/answer", "host": ["{{base_url}}"], "path": ["api", "answer"] }
+      }
+    },
+    {
+      "name": "Error 422 - contenido sin pregunta identificable",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"## Nota\\nEste es solo un comentario, no contiene ninguna pregunta.\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/answer", "host": ["{{base_url}}"], "path": ["api", "answer"] }
+      }
+    },
+    {
+      "name": "Error 404 - endpoint inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base_url}}/api/no-existe", "host": ["{{base_url}}"], "path": ["api", "no-existe"] }
+      }
+    }
+  ]
+}
