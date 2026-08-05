@@ -7,5 +7,4 @@ corpus/raw/
 corpus/processed/
 *.pem
 .DS_Store
-Libros/
 ExamenRecuperacion.pdf
