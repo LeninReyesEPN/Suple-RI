@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend.config import CORPUS_JSON, FAISS_INDEX_PATH
 from backend.question import identify_question
@@ -34,6 +35,16 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         status_code=400,
         content={"error": "Solicitud inválida: verifica el formato del cuerpo JSON."},
     )
+
+
+# Unifica el formato de error de los 404 (por defecto FastAPI devuelve
+# {"detail": "Not Found"}) con el resto de la API, que usa {"error": "..."}.
+# Nota: el 404 de ruta no encontrada lo lanza starlette.exceptions.HTTPException
+# directamente (una clase distinta de fastapi.HTTPException en esta versión),
+# por eso se registra el handler sobre la clase base de Starlette.
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    return JSONResponse(status_code=exc.status_code, content={"error": exc.detail})
 
 
 @app.get("/api/health")

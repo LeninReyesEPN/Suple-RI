@@ -9,7 +9,7 @@ el enunciado.
 
 ## Entrega del examen
 
-- **URL pública del servicio**: https://contests-app-momentum-candy.trycloudflare.com
+- **URL pública del servicio**: https://icq-touch-answers-isaac.trycloudflare.com
 - **Endpoint principal**: `POST /api/answer`
 - **Notebook de entrega**: [`examen_recuperacion_ri.ipynb`](./examen_recuperacion_ri.ipynb)
 - **Documentación completa de la API**: [`docs/API.md`](./docs/API.md)
@@ -21,7 +21,7 @@ el enunciado.
 ### Con curl
 
 ```bash
-curl -X POST https://contests-app-momentum-candy.trycloudflare.com/api/answer \
+curl -X POST https://icq-touch-answers-isaac.trycloudflare.com/api/answer \
   -H "Content-Type: application/json" \
   -d '{"question": "## Pregunta\n¿Qué es el modelo de espacio vectorial en Recuperación de Información?"}'
 ```
