@@ -9,6 +9,23 @@ from backend.vector_db import VectorDB
 TOP_N_RETRIEVAL = 20
 TOP_K_FINAL = 5
 
+# Frases que el propio modelo generador usa cuando decide, al redactar, que la
+# evidencia no responde realmente la pregunta -- aunque el score de
+# recuperación/re-ranking haya superado el umbral. Se usan como una segunda
+# verificación para no contradecir el propio texto de la respuesta.
+_INSUFFICIENT_PHRASES = (
+    "insuficiente",
+    "insufficient",
+    "no es posible responder",
+    "no se puede responder",
+    "cannot be answered",
+)
+
+
+def _answer_admits_insufficiency(answer: str) -> bool:
+    lowered = answer.lower()
+    return any(phrase in lowered for phrase in _INSUFFICIENT_PHRASES)
+
 _vector_db: VectorDB | None = None
 
 
@@ -69,6 +86,12 @@ def answer_question(question: str) -> dict:
 
     evidences_for_prompt = [] if insufficient_evidence else top_k
     answer = generate_answer(question, evidences_for_prompt)
+
+    # El modelo generador puede, al redactar, notar que la evidencia no
+    # responde realmente la pregunta aunque el score haya superado el
+    # umbral -- en ese caso el flag debe reflejar lo que dice el texto.
+    if not insufficient_evidence and _answer_admits_insufficiency(answer):
+        insufficient_evidence = True
 
     references = [
         {

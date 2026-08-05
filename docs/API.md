@@ -134,7 +134,7 @@ respuesta generada con sus referencias bibliográficas.
 ## 5. Ejemplo con `curl`
 
 ```bash
-curl -X POST https://newfoundland-makers-assembly-von.trycloudflare.com/api/answer \
+curl -X POST https://contests-app-momentum-candy.trycloudflare.com/api/answer \
   -H "Content-Type: application/json" \
   -d '{"question": "## Pregunta\n¿Qué es el algoritmo BM25?"}'
 ```

@@ -84,4 +84,8 @@ CHUNK_OVERLAP_CHARS = 200
 
 # Umbral de similitud (score de re-ranking) por debajo del cual se considera
 # que no hay evidencia suficiente en el corpus (Requerimiento 6 del examen).
-INSUFFICIENT_EVIDENCE_THRESHOLD = 0.0
+# Calibrado empíricamente: coincidencias buenas dan rerank ~4-8.6, coincidencias
+# realmente ajenas dan rerank negativo (-7 a -11), y casos "límite" (evidencia
+# parcialmente relacionada pero que no responde la pregunta real) dan ~1-2.
+# 2.0 separa bien ambos casos según las pruebas realizadas.
+INSUFFICIENT_EVIDENCE_THRESHOLD = 2.0
